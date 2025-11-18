@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeSteer Driving School</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- Theme System using CSS Variables --- */
+        /* 1. "Evergreen" Theme (Default) */
+        /* This is the base theme, applied to :root (the <html> tag) */
+        
+         :root {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            /* Color Palette */
+            --bg-primary: #f8f9fa;
+            /* Very light gray */
+            --bg-secondary: #ffffff;
+            /* White */
+            --bg-accent: #198754;
+            /* Professional Green */
+            --bg-header: #ffffff;
+            /* White */
+            --text-primary: #212529;
+            /* Dark Charcoal */
+            --text-secondary: #6c757d;
+            /* Medium Gray */
+            --text-accent: #198754;
+            /* Professional Green */
+            --text-on-accent: #ffffff;
+            /* White */
+            --text-header: #212529;
+            /* Dark Charcoal */
+            --border-color: #dee2e6;
+            /* Light Gray */
+            /* Banner Specific Colors */
+            --banner-text-color: #ffffff;
+            /* White for banners */
+            --banner-overlay: rgba(0, 0, 0, 0.5);
+            /* Dark overlay */
+        }
+        /* 2. "Midnight Drive" Theme (Dark) */
+        
+        html.dark {
+            --bg-primary: #3d403a;
+            /* Dark Olive/Cement */
+            --bg-secondary: #4a4e47;
+            /* Lighter Cement */
+            --bg-accent: #c5a553;
+            /* Muted Gold */
+            --bg-header: #333631;
+            /* Darker Header */
+            --text-primary: #f2f2f2;
+            /* Off-White */
+            --text-secondary: #a9b0a2;
+            /* Soft Green-Gray */
+            --text-accent: #c5a553;
+            /* Muted Gold */
+            --text-on-accent: #333631;
+            /* Dark Olive for contrast */
+            --text-header: #f2f2f2;
+            /* Off-White */
+            --border-color: #5c615a;
+            /* Medium Olive/Cement */
+            /* Banner Specific Colors (can be adjusted for dark if needed) */
+            --banner-text-color: #f9fafb;
+            --banner-overlay: rgba(0, 0, 0, 0.6);
+        }
+        /* 3. "Golden Hour" Theme (Light) */
+        
+        html.light {
+            --bg-primary: #fffaf0;
+            /* Floral White */
+            --bg-secondary: #ffffff;
+            /* White */
+            --bg-accent: #ff9800;
+            /* Warm Amber */
+            --bg-header: #ffffff;
+            /* White */
+            --text-primary: #5d4037;
+            /* Dark Warm Brown */
+            --text-secondary: #8d6e63;
+            /* Lighter Brown */
+            --text-accent: #ff9800;
+            /* Warm Amber */
+            --text-on-accent: #ffffff;
+            /* White */
+            --text-header: #5d4037;
+            /* Dark Warm Brown */
+            --border-color: #ffecb3;
+            /* Light Amber */
+            /* Banner Specific Colors (can be adjusted for light if needed) */
+            --banner-text-color: #ffffff;
+            --banner-overlay: rgba(0, 0, 0, 0.4);
+        }
+        /* Smooth transition for color changes */
+        
+        body,
+        header,
+        section,
+        footer {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* Simple active state for theme buttons */
+        
+        .theme-btn.active {
+            outline: 2px solid var(--text-accent);
+            outline-offset: 2px;
+        }
+        /* --- NEW: Hero Banner Animations --- */
+        
+        .banner-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+            z-index: 10;
+        }
+        
+        .banner-item.active {
+            opacity: 1;
+            z-index: 20;
+        }
+        
+        .banner-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--banner-overlay);
+            z-index: 1;
+        }
+        
+        .banner-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: var(--banner-text-color);
+        }
+    </style>
+</head>
+
+<body class="bg-[--bg-primary] text-[--text-primary]">
+
+    <!-- Header & Navigation -->
+    <header class="bg-[--bg-header] text-[--text-header] p-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <!-- Brand --><a href="#home" class="text-2xl font-bold text-[--text-accent]">
+                SafeSteer
+            </a>
+
+            <!-- Hamburger Button (Mobile) --><button id="hamburger-btn" class="md:hidden p-2 rounded-md text-[--text-header] hover:bg-[--bg-primary]">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+
+            <!-- Navigation Links (Desktop) -->
+            <nav class="hidden md:flex space-x-6">
+                <a href="#home" class="nav-link hover:text-[--text-accent]">Home</a>
+                <a href="#services" class="nav-link hover:text-[--text-accent]">Services</a>
+                <a href="#about" class="nav-link hover:text-[--text-accent]">About Us</a>
+                <a href="#contact" class="nav-link hover:text-[--text-accent]">Contact</a>
+            </nav>
+
+        </div>
+
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden mt-4">
+            <nav class="flex flex-col space-y-2 text-center">
+                <a href="#home" class="nav-link-mobile block px-3 py-2 rounded-md hover:bg-[--bg-primary] hover:text-[--text-accent]">Home</a>
+                <a href="#services" class="nav-link-mobile block px-3 py-2 rounded-md hover:bg-[--bg-primary] hover:text-[--text-accent]">Services</a>
+                <a href="#about" class="nav-link-mobile block px-3 py-2 rounded-md hover:bg-[--bg-primary] hover:text-[--text-accent]">About Us</a>
+                <a href="#contact" class="nav-link-mobile block px-3 py-2 rounded-md hover:bg-[--bg-primary] hover:text-[--text-accent]">Contact</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Home Section - NEW Hero Banner -->
+        <section id="home" class="relative w-full overflow-hidden" style="height: 100vh;">
+            <div id="banner-slider" class="relative w-full h-full">
+
+                <!-- Banner Item 1 -->
+                <div class="banner-item">
+                    <img src="/images/1.jpg" alt="Driving instructor teaching a student in a car" class="absolute top-0 left-0 w-full h-full object-cover" onerror="this.src='https://placehold.co/1920x1080/cccccc/333333?text=Image+Not+Available'">
+                    <div class="banner-content max-w-4xl p-6 sm:p-8">
+                        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-4">Master the Road with Expert Instructors</h1>
+                    </div>
+                </div>
+
+                <!-- Banner Item 2 -->
+                <div class="banner-item">
+                    <img src="/images/2.jpg" alt="A car driving on a scenic, open road, symbolizing a confident future" class="absolute top-0 left-0 w-full h-full object-cover" onerror="this.src='https://placehold.co/1920x1080/cccccc/333333?text=Image+Not+Available'">
+                    <div class="banner-content max-w-4xl p-6 sm:p-8">
+                        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-4">Safe Driving,Confident Future</h1>
+                    </div>
+                </div>
+
+                <!-- Banner Item 3 -->
+                <div class="banner-item">
+                    <img src="https://images.unsplash.com/photo-1571892831659-a8337a4247b9?w=1920&h=1080&fit=crop" alt="A happy new driver giving a thumbs-up after passing their test" class="absolute top-0 left-0 w-full h-full object-cover" onerror="this.src='https://placehold.co/1920x1080/cccccc/333333?text=Image+Not+Available'">
+                    <div class="banner-content max-w-4xl p-6 sm:p-8">
+                        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold mb-4">Pass Your Test with Flying Colors</h1>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-20 px-4">
+            <div class="container mx-auto max-w-6xl">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-12">Our Driving Courses</h2>
+                <div class="grid md:grid-cols-3 gap-8">
+
+                    <!-- Service Card 1 -->
+                    <div class="bg-[--bg-secondary] p-8 rounded-xl shadow-lg border border-[--border-color]">
+                        <img src="images/3.jpg" alt="A student driver practicing with an instructor in city traffic" class="rounded-lg mb-4 w-full h-auto object-cover" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Available'">
+                        <h3 class="text-2xl font-semibold mb-4 text-[--text-accent]">Beginner's Package</h3>
+                        <p class="text-[--text-secondary] mb-4">Our most popular package. Covers all the fundamentals from basic controls to navigating city traffic. Includes 10 hours of in-car lessons.</p>
+                        <span class="text-3xl font-bold">$499</span>
+                    </div>
+
+                    <!-- Service Card 2 -->
+                    <div class="bg-[--bg-secondary] p-8 rounded-xl shadow-lg border border-[--border-color]">
+                        <img src="images/4.jpg" alt="A person holding car keys, ready for a driving test" class="rounded-lg mb-4 w-full h-auto object-cover" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Available'">
+                        <h3 class="text-2xl font-semibold mb-4 text-[--text-accent]">Road Test Prep</h3>
+                        <p class="text-[--text-secondary] mb-4">Get ready for the big day! We'll run you through a mock test, perfect your parallel parking, and polish your skills to ensure you pass.</p>
+                        <span class="text-3xl font-bold">$150</span>
+                    </div>
+
+                    <!-- Service Card 3 -->
+                    <div class="bg-[--bg-secondary] p-8 rounded-xl shadow-lg border border-[--border-color]">
+                        <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?w=600&h=400&fit=crop" alt="View from inside a car driving on a highway, illustrating advanced driving techniques" class="rounded-lg mb-4 w-full h-auto object-cover" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Available'">
+                        <h3 class="text-2xl font-semibold mb-4 text-[--text-accent]">Defensive Driving</h3>
+                        <p class="text-[--text-secondary] mb-4">Learn advanced techniques to anticipate hazards, avoid collisions, and become a safer, more aware driver in all conditions.</p>
+                        <span class="text-3xl font-bold">$220</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about" class="py-20 px-4 bg-[--bg-secondary]">
+            <div class="container mx-auto max-w-6xl">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-12">About SafeSteer</h2>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <!-- About Text -->
+                    <div class="text-center md:text-left">
+                        <p class="text-lg text-[--text-secondary] mb-6">
+                            Founded in 2010, SafeSteer Driving School has been committed to providing top-quality, patient, and professional driving education. Our state-certified instructors have years of experience and are dedicated to building your confidence behind the wheel.
+                        </p>
+                        <p class="text-lg text-[--text-secondary]">
+                            We use a fleet of modern, dual-control vehicles to ensure your safety and provide the best learning environment. Our mission is simple: to create safe drivers for life.
+                        </p>
+                    </div>
+                    <!-- About Image -->
+                    <div>
+                        <img src="https://images.unsplash.com/photo-1567808291548-fc3ee04dbcf0?w=600&h=400&fit=crop" alt="A modern, white car used for driving lessons, representing the SafeSteer fleet" class="rounded-xl shadow-lg w-full h-auto object-cover" onerror="this.src='https://placehold.co/600x400/cccccc/333333?text=Image+Not+Available'">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Us Section -->
+        <section id="contact" class="py-20 px-4">
+            <div class="container mx-auto max-w-4xl">
+                <h2 class="text-3xl sm:text-4xl font-bold text-center mb-12">Get In Touch</h2>
+                <div class="grid md:grid-cols-2 gap-12">
+
+                    <!-- Contact Form -->
+                    <form class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-[--text-secondary]">Your Name</label>
+                            <input type="text" id="name" class="mt-1 block w-full px-4 py-2 bg-[--bg-secondary] border border-[--border-color] rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--text-accent]">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-[--text-secondary]">Your Email</label>
+                            <input type="email" id="email" class="mt-1 block w-full px-4 py-2 bg-[--bg-secondary] border border-[--border-color] rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--text-accent]">
+                        </div>
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-[--text-secondary]">Message</label>
+                            <textarea id="message" rows="5" class="mt-1 block w-full px-4 py-2 bg-[--bg-secondary] border border-[--border-color] rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-[--text-accent]"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-[--bg-accent] text-[--text-on-accent] px-6 py-3 rounded-md text-lg font-semibold hover:opacity-90 transition-opacity">
+                            Send Message
+                        </button>
+                    </form>
+
+                    <!-- Contact Info -->
+                    <div class="space-y-6">
+                        <div class="flex items-start space-x-4">
+                            <!-- Icon --><svg class="w-6 h-6 text-[--text-accent] flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            <div>
+                                <h4 class="text-xl font-semibold">Address</h4>
+                                <p class="text-[--text-secondary]">123 Safety Ave, Driverston, TX 75001</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <!-- Icon --><svg class="w-6 h-6 text-[--text-accent] flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                            <div>
+                                <h4 class="text-xl font-semibold">Phone</h4>
+                                <p class="text-[--text-secondary]">(555) 123-4567</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start space-x-4">
+                            <!-- Icon --><svg class="w-6 h-6 text-[--text-accent] flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <div>
+                                <h4 class="text-xl font-semibold">Email</h4>
+                                <p class="text-[--text-secondary]">info@safesteer.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[--bg-secondary] border-t border-[--border-color] py-8">
+        <div class="container mx-auto text-center text-[--text-secondary]">
+            &copy; 2024 SafeSteer Driving School. All rights reserved.
+        </div>
+    </footer>
+
+    <!-- Floating Theme Changer Button -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <!-- Dropdown Menu (Hidden by default) -->
+        <div id="theme-dropdown" class="hidden absolute bottom-16 right-0 bg-[--bg-secondary] border border-[--border-color] rounded-lg shadow-2xl p-2 space-y-1 w-28">
+            <button id="theme-light" class="theme-btn text-left w-full px-3 py-1.5 rounded-md hover:bg-[--bg-primary] text-[--text-primary]">Light</button>
+            <button id="theme-dark" class="theme-btn text-left w-full px-3 py-1.5 rounded-md hover:bg-[--bg-primary] text-[--text-primary]">Dark</button>
+            <button id="theme-normal" class="theme-btn text-left w-full px-3 py-1.5 rounded-md hover:bg-[--bg-primary] text-[--text-primary]">Normal</button>
+        </div>
+
+        <!-- Toggle Button --><button id="theme-toggle-btn" class="bg-[--bg-accent] text-[--text-on-accent] w-14 h-14 rounded-full shadow-lg flex items-center justify-center hover:opacity-90 transition-all">
+            <!-- Theme Icon --><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+        </button>
+    </div>
+
+
+    <!-- JavaScript for Theme Switching and Navigation and Banner Carousel -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const htmlElement = document.documentElement;
+            const lightBtn = document.getElementById('theme-light');
+            const darkBtn = document.getElementById('theme-dark');
+            const normalBtn = document.getElementById('theme-normal');
+            const themeButtons = [lightBtn, darkBtn, normalBtn];
+
+            // Theme Toggle Elements
+            const themeToggleBtn = document.getElementById('theme-toggle-btn');
+            const themeDropdown = document.getElementById('theme-dropdown');
+
+            // --- Hamburger Menu Logic ---
+            const hamburgerBtn = document.getElementById('hamburger-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileNavLinks = document.querySelectorAll('a.nav-link-mobile');
+
+            if (hamburgerBtn && mobileMenu) {
+                hamburgerBtn.addEventListener('click', () => {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+
+            // Close mobile menu when a link is clicked
+            mobileNavLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+
+            // Function to update active button state
+            function updateActiveButton(activeBtn) {
+                themeButtons.forEach(btn => {
+                    if (btn === activeBtn) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            // Set initial active button (Normal)
+            updateActiveButton(normalBtn);
+
+            // Add click listeners for theme buttons
+            lightBtn.addEventListener('click', () => {
+                htmlElement.className = 'light';
+                updateActiveButton(lightBtn);
+                themeDropdown.classList.add('hidden'); // Hide on select
+            });
+
+            darkBtn.addEventListener('click', () => {
+                htmlElement.className = 'dark';
+                updateActiveButton(darkBtn);
+                themeDropdown.classList.add('hidden'); // Hide on select
+            });
+
+            normalBtn.addEventListener('click', () => {
+                htmlElement.className = '';
+                updateActiveButton(normalBtn);
+                themeDropdown.classList.add('hidden'); // Hide on select
+            });
+
+            // Listener for the floating theme toggle button
+            themeToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent window listener from closing it immediately
+                themeDropdown.classList.toggle('hidden');
+            });
+
+            // Listener to close dropdown when clicking outside
+            window.addEventListener('click', (e) => {
+                if (!themeDropdown.classList.contains('hidden') && !themeToggleBtn.contains(e.target) && !themeDropdown.contains(e.target)) {
+                    themeDropdown.classList.add('hidden');
+                }
+            });
+
+            // Smooth scrolling for navigation links (desktop AND mobile)
+            document.querySelectorAll('a.nav-link[href^="#"], a.nav-link-mobile[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+
+                    if (targetElement) {
+                        // Calculate offset for sticky header
+                        const headerOffset = document.querySelector('header').offsetHeight;
+                        const elementPosition = targetElement.getBoundingClientRect().top;
+                        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                        window.scrollTo({
+                            top: offsetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+
+            // --- Hero Banner Autoscroll Logic ---
+            const bannerItems = document.querySelectorAll('.banner-item');
+            let currentBannerIndex = 0;
+            const scrollIntervalTime = 3000; // 3 seconds
+            let autoScrollInterval;
+
+            function showBanner(index) {
+                bannerItems.forEach((item, i) => {
+                    item.classList.remove('active');
+                });
+                if (bannerItems[index]) {
+                    bannerItems[index].classList.add('active');
+                }
+            }
+
+            function nextBanner() {
+                currentBannerIndex = (currentBannerIndex + 1) % bannerItems.length;
+                showBanner(currentBannerIndex);
+            }
+
+            // Initial display and start scrolling
+            if (bannerItems.length > 0) {
+                showBanner(currentBannerIndex);
+                autoScrollInterval = setInterval(nextBanner, scrollIntervalTime);
+            }
+
+
+            // Pause on hover, resume on mouse leave
+            const bannerContainer = document.getElementById('home');
+            if (bannerContainer) {
+                bannerContainer.addEventListener('mouseenter', () => clearInterval(autoScrollInterval));
+                bannerContainer.addEventListener('mouseleave', () => autoScrollInterval = setInterval(nextBanner, scrollIntervalTime));
+            }
+
+
+        });
+    </script>
+
+</body>
+
+</html>
